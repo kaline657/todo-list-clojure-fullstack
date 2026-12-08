@@ -4,9 +4,12 @@
  :deps
  {org.clojure/clojure {:mvn/version "1.11.1"}
 
-  ;; Dependencias do backend
+  ;; Dependencias do Backend (API REST)
   ring/ring-core          {:mvn/version "1.12.2"}
   ring/ring-jetty-adapter {:mvn/version "1.12.2"}
+
+  ;; Conversao de dados JSON
+  ring/ring-json          {:mvn/version "0.5.1"}
 
   ;; Roteamento das URLs
   metosin/reitit-ring     {:mvn/version "0.7.0"}}
