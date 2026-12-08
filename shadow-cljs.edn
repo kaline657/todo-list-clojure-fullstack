@@ -1,0 +1,21 @@
+
+{:deps true
+
+ :builds
+ {:app
+  {:target :browser
+
+   ;; Pasta onde o JavaScript sera gerado
+   :output-dir "resources/public/js"
+
+   ;; Caminho dos arquivos no navegador
+   :asset-path "/js"
+
+   ;; Funcao que inicia o frontend
+   :modules
+   {:main {:init-fn todo.frontend.core/init}}
+
+   ;; Servidor de desenvolvimento
+   :devtools
+   {:http-root "resources/public"
+    :http-port 8000}}}}
