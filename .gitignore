@@ -1,0 +1,33 @@
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+*.log
+
+# Dependencias do Node.js
+/node_modules/
+
+# Clojure e Java
+/target/
+.cpcache/
+.clj-kondo/
+.cider-repl-history
+
+# Shadow-CLJS
+/resources/public/js/
+.shadow-cljs/
+
+# VS Code e Calva
+.vscode/
+.calva/
+
+# Arquivos temporarios
+*~
+
+# Banco de dados SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# Variaveis de ambiente
+.env
