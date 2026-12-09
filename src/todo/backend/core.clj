@@ -22,9 +22,15 @@
 
      ["/todos"
       {:get {:handler handler/list-todos-handler}
-       :post {:handler handler/create-todo-handler}}]]]))
+       :post {:handler handler/create-todo-handler}}]
 
-;; Configuracao da aplicacao
+     ["/todos/:id/toggle"
+      {:post {:handler handler/toggle-todo-handler}}]
+
+     ["/todos/:id"
+      {:delete {:handler handler/delete-todo-handler}}]]]))
+
+;; Middlewares para JSON e CORS
 (def app
   (-> (ring/ring-handler
        app-routes
@@ -32,7 +38,6 @@
 
       wrap-keyword-params
       wrap-params
-
       (wrap-json-body {:keywords? true})
       wrap-json-response
 
@@ -44,7 +49,7 @@
        :access-control-allow-headers
        ["Content-Type"])))
 
-;; Inicia o servidor Jetty
+;; Inicializa o servidor Jetty
 (defn start-server [port]
   (println (str "Servidor iniciado na porta " port))
   (jetty/run-jetty
@@ -56,9 +61,5 @@
 (defn -main [& args]
   (let [port (Integer/parseInt
               (or (first args) "3000"))]
-
-    ;; Cria o banco e a tabela, se necessario
     (db/initialize-database!)
-
-    ;; Inicia a API
     (start-server port)))

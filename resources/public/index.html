@@ -1,14 +1,159 @@
 
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Todo App (CLJS)</title>
-  </head>
-  <body>
-    <div id="app">Carregando...</div>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo List - Clojure Full Stack</title>
 
-    <script src="/js/main.js"></script>
-  </body>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 16px;
+      background: #f2f4f8;
+      color: #253044;
+      font-family: Arial, sans-serif;
+    }
+
+    .todo-app {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 32px;
+      background: white;
+      border: 1px solid #e4e8f0;
+      border-radius: 14px;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.06);
+    }
+
+    h1 {
+      margin: 0;
+      color: #194f91;
+      font-size: 29px;
+    }
+
+    .subtitle {
+      margin: 10px 0 26px;
+      color: #687588;
+      font-size: 14px;
+    }
+
+    .todo-input {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    .todo-input input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px;
+      border: 1px solid #cfd6e2;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+
+    button {
+      padding: 11px 17px;
+      border: none;
+      border-radius: 7px;
+      background: #2367b5;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #174e8c;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .todo-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      padding: 14px;
+      background: #f8f9fc;
+      border: 1px solid #e8ecf2;
+      border-radius: 8px;
+    }
+
+    .todo-checkbox {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #2367b5;
+    }
+
+    .todo-title {
+      flex: 1;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+    }
+
+    .completed {
+      opacity: 0.65;
+      background: #edf7ef;
+    }
+
+    .completed .todo-title {
+      text-decoration: line-through;
+    }
+
+    .delete-btn {
+      padding: 8px 12px;
+      background: #d84b4b;
+    }
+
+    .delete-btn:hover {
+      background: #ad3030;
+    }
+
+    .empty-message,
+    .message {
+      color: #667085;
+      text-align: center;
+    }
+
+    .error-message {
+      color: #b42318;
+    }
+
+    .footer-text {
+      margin-top: 28px;
+      font-size: 12px;
+      color: #98a2b3;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .todo-app {
+        padding: 20px;
+      }
+
+      .todo-input {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">Carregando...</div>
+  <script src="/js/main.js"></script>
+</body>
 </html>
