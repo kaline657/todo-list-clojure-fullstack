@@ -4,11 +4,13 @@
             [reitit.ring :as ring]
             [ring.middleware.json :refer
              [wrap-json-response wrap-json-body]]
-            [ring.middleware.params :refer [wrap-params]]
+            [ring.middleware.params :refer
+             [wrap-params]]
             [ring.middleware.keyword-params :refer
              [wrap-keyword-params]]
             [ring.middleware.cors :refer [wrap-cors]]
-            [todo.backend.handler :as handler])
+            [todo.backend.handler :as handler]
+            [todo.backend.db :as db])
   (:gen-class))
 
 ;; Rotas da API REST
@@ -22,7 +24,7 @@
       {:get {:handler handler/list-todos-handler}
        :post {:handler handler/create-todo-handler}}]]]))
 
-;; Configuracao de JSON e CORS
+;; Configuracao da aplicacao
 (def app
   (-> (ring/ring-handler
        app-routes
@@ -30,6 +32,7 @@
 
       wrap-keyword-params
       wrap-params
+
       (wrap-json-body {:keywords? true})
       wrap-json-response
 
@@ -44,12 +47,18 @@
 ;; Inicia o servidor Jetty
 (defn start-server [port]
   (println (str "Servidor iniciado na porta " port))
-  (jetty/run-jetty #'app
-                   {:port port
-                    :join? true}))
+  (jetty/run-jetty
+   #'app
+   {:port port
+    :join? true}))
 
 ;; Funcao principal
 (defn -main [& args]
   (let [port (Integer/parseInt
               (or (first args) "3000"))]
+
+    ;; Cria o banco e a tabela, se necessario
+    (db/initialize-database!)
+
+    ;; Inicia a API
     (start-server port)))

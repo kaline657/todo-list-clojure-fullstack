@@ -1,26 +1,40 @@
 
 (ns todo.backend.db
-  "Gerencia as tarefas armazenadas em memoria.")
+  "Gerencia as tarefas utilizando SQLite."
+  (:require [next.jdbc :as jdbc]))
 
-;; Armazena as tarefas em um mapa
-(def todos-db (atom {}))
+;; Configuracao do banco de dados
+(def db-spec
+  {:dbtype "sqlite"
+   :dbname "prod.db"})
 
-;; Controla o identificador das tarefas
-(def next-id (atom 1))
+;; Inicializa o banco e cria a tabela
+(defn initialize-database! []
+  (jdbc/execute!
+   db-spec
+   ["CREATE TABLE IF NOT EXISTS todos (
+       id INTEGER PRIMARY KEY AUTOINCREMENT,
+       title TEXT,
+       description TEXT,
+       completed BOOLEAN DEFAULT 0,
+       created_at TEXT
+     )"]))
 
-;; Retorna todas as tarefas cadastradas
+;; READ - Lista todas as tarefas
 (defn get-all-todos []
-  (vec (vals @todos-db)))
+  (jdbc/execute!
+   db-spec
+   ["SELECT * FROM todos ORDER BY created_at DESC"]))
 
-;; Cadastra uma nova tarefa
+;; CREATE - Cadastra uma nova tarefa
 (defn create-todo [todo-data]
-  (let [id @next-id
-        new-todo (assoc todo-data
-                        :id id
-                        :completed false
-                        :created-at (str (java.time.Instant/now)))]
-
-    (swap! todos-db assoc id new-todo)
-    (swap! next-id inc)
-
-    new-todo))
+  (jdbc/execute-one!
+   db-spec
+   ["INSERT INTO todos
+      (title, description, completed, created_at)
+     VALUES (?, ?, ?, ?)
+     RETURNING *"
+    (:title todo-data)
+    (:description todo-data)
+    0
+    (str (java.time.Instant/now))]))

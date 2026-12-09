@@ -16,7 +16,7 @@
 ;; Endereco da API
 (def api-url "http://localhost:3000/api")
 
-;; Realiza requisicoes HTTP
+;; Requisicoes HTTP com JSON
 (defn fetch-json [url options]
   (-> (js/fetch url (clj->js options))
       (.then
@@ -29,9 +29,12 @@
       (.then
        #(js->clj % :keywordize-keys true))))
 
-;; GET - Buscar tarefas do backend
+;; GET - Listar tarefas
 (defn get-todos []
-  (swap! app-state assoc :loading true :error nil)
+  (swap! app-state assoc
+         :loading true
+         :error nil)
+
   (go
     (try
       (let [response
@@ -41,24 +44,29 @@
         (swap! app-state assoc
                :todos (:todos response)
                :loading false))
+
       (catch js/Error e
         (swap! app-state assoc
                :error (.-message e)
                :loading false)))))
 
-;; POST - Adicionar tarefa pelo backend
+;; POST - Criar tarefa
 (defn create-todo [todo-data]
-  (swap! app-state assoc :loading true :error nil)
+  (swap! app-state assoc
+         :loading true
+         :error nil)
+
   (go
     (try
       (<p! (fetch-json
             (str api-url "/todos")
             {:method "POST"
-             :headers {"Content-Type" "application/json"}
-             :body (js/JSON.stringify
-                    (clj->js todo-data))}))
+             :headers
+             {"Content-Type" "application/json"}
+             :body
+             (js/JSON.stringify
+              (clj->js todo-data))}))
 
-      ;; Atualiza a lista apos cadastrar
       (get-todos)
 
       (catch js/Error e
@@ -69,6 +77,7 @@
 ;; Formulario de cadastro
 (defn todo-form []
   [:div.todo-input
+
    [:input
     {:type "text"
      :placeholder "O que precisa ser feito?"
@@ -82,27 +91,30 @@
     {:disabled (:loading @app-state)
      :on-click
      (fn []
-       (let [titulo (str/trim
-                     (:input-text @app-state))]
+       (let [titulo
+             (str/trim (:input-text @app-state))]
          (when-not (str/blank? titulo)
            (create-todo {:title titulo})
-           (swap! app-state assoc :input-text ""))))}
+           (swap! app-state assoc
+                  :input-text ""))))}
     "Adicionar"]])
 
-;; Lista de tarefas
+;; Lista de tarefas do SQLite
 (defn todo-list []
   [:ul.todo-list
    (for [todo (:todos @app-state)]
-     ^{:key (:id todo)}
+     ^{:key (:todos/id todo)}
+
      [:li.todo-item
-      (:title todo)])])
+      (:todos/title todo)])])
 
 ;; Interface principal
 (defn app []
   [:div.todo-app
+
    [:h1 "Todo App"]
 
-   [:p "Aplicacao conectada a API REST."]
+   [:p "Aplicacao com persistencia SQLite."]
 
    [todo-form]
 
@@ -115,14 +127,15 @@
 
    [todo-list]])
 
-;; Inicializa a aplicacao
+;; Inicializa o frontend
 (defn ^:export init []
   (println "Frontend inicializado...")
 
   (let [root
         (rdom/create-root
          (js/document.getElementById "app"))]
-    (.render root (r/as-element [app])))
 
-  ;; Carrega as tarefas ao iniciar
+    (.render root
+             (r/as-element [app])))
+
   (get-todos))
