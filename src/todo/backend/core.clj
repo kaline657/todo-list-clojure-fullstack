@@ -4,14 +4,14 @@
             [reitit.ring :as ring]
             [ring.middleware.json :refer
              [wrap-json-response wrap-json-body]]
-            [ring.middleware.params :refer
-             [wrap-params]]
+            [ring.middleware.params :refer [wrap-params]]
             [ring.middleware.keyword-params :refer
              [wrap-keyword-params]]
+            [ring.middleware.cors :refer [wrap-cors]]
             [todo.backend.handler :as handler])
   (:gen-class))
 
-;; Define as rotas da API REST
+;; Rotas da API REST
 (def app-routes
   (ring/router
    [["/api"
@@ -22,16 +22,24 @@
       {:get {:handler handler/list-todos-handler}
        :post {:handler handler/create-todo-handler}}]]]))
 
-;; Configura a aplicacao e os middlewares
+;; Configuracao de JSON e CORS
 (def app
-  (ring/ring-handler
-   app-routes
-   (ring/create-default-handler)
-   {:middleware
-    [wrap-json-response
-     [wrap-json-body {:keywords? true}]
-     wrap-params
-     wrap-keyword-params]}))
+  (-> (ring/ring-handler
+       app-routes
+       (ring/create-default-handler))
+
+      wrap-keyword-params
+      wrap-params
+      (wrap-json-body {:keywords? true})
+      wrap-json-response
+
+      (wrap-cors
+       :access-control-allow-origin
+       [#"http://localhost:8000"]
+       :access-control-allow-methods
+       [:get :post :put :delete :options]
+       :access-control-allow-headers
+       ["Content-Type"])))
 
 ;; Inicia o servidor Jetty
 (defn start-server [port]
